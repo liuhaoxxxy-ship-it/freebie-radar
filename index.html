@@ -105,7 +105,7 @@ font-size:14px;padding:7px 16px;border-radius:999px;cursor:pointer}
 /* ---------- cards ---------- */
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
-border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:9px;position:relative;overflow:hidden}
 .card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--green),transparent 70%)}
 .card.urgent::before{background:linear-gradient(90deg,var(--red),var(--yolk),transparent 80%)}
 .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -117,11 +117,11 @@ border:1px solid var(--line);padding:4px 10px;border-radius:999px;background:rgb
 .v-maybe{background:var(--yolk);color:#3a2100}
 .v-lazy{background:#33463a;color:#a9c4b2}
 .v-soon{background:var(--red);color:#fff}
-.amount{font-family:"ZCOOL QingKe HuangYou",sans-serif;font-size:clamp(34px,5vw,44px);line-height:1.1;color:var(--yolk)}
+.amount{font-family:"ZCOOL QingKe HuangYou",sans-serif;font-size:clamp(30px,4.5vw,38px);line-height:1.1;color:var(--yolk)}
 .amount small{font-size:18px;color:var(--muted);font-family:"Noto Sans SC",sans-serif;font-weight:700}
 .card h2{margin:0;font-size:20px;line-height:1.35}
 .card h2 span{color:var(--muted);font-size:14px;font-weight:500}
-.desc{color:var(--muted);line-height:1.7;font-size:14.5px;margin:0}
+.desc{color:var(--muted);line-height:1.6;font-size:14px;margin:0}
 .desc b{color:var(--ink)}
 .countdown{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.28);
 border:1px dashed #2a5c41;border-radius:14px;padding:10px 14px;font-size:14px}
@@ -162,6 +162,9 @@ padding:10px 14px;border-radius:12px}
 .empty.big{font-size:44px;margin-bottom:10px}
 .empty b{color:var(--ink)}
 
+.archive{margin-top:22px;border:1px dashed var(--line);border-radius:var(--radius);padding:14px 18px;color:var(--muted)}
+.archive summary{cursor:pointer;font-weight:900;color:var(--dim)}
+.archive .grid{margin-top:14px;opacity:.55;filter:grayscale(.4)}
 /* ---------- explainer ---------- */
 .explain{margin-top:34px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
 .explain h2{margin:0 0 6px;font-size:22px}
@@ -172,9 +175,10 @@ padding:10px 14px;border-radius:12px}
 footer{color:var(--dim);font-size:13px;line-height:1.8;text-align:center;padding:30px 10px 0}
 
 @media (max-width:760px){
-.header-in{grid-template-columns:1fr;padding-top:26px}
-.radar-box{order:-1}
-.radar{width:min(210px,58vw)}
+.header-in{grid-template-columns:1fr;padding-top:20px;gap:14px}
+.radar-box{display:none}
+h1{font-size:42px;margin:12px 0 8px}
+.lede{line-height:1.6}
 .grid{grid-template-columns:1fr}
 .legend{grid-template-columns:1fr}
 .stats{gap:8px}
@@ -190,7 +194,7 @@ footer{color:var(--dim);font-size:13px;line-height:1.8;text-align:center;padding
 <header>
 <div class="header-in">
 <div>
-<span class="eyebrow"><span class="dot"></span>雷达扫描中 · 核对日期 2026-12-12</span>
+<span class="eyebrow"><span class="dot"></span>雷达扫描中 · 条目核对 2026-12-12 · 改版 2026-12-13</span>
 <h1>免费<span class="yolk">鸡蛋</span><span class="grn">雷达</span></h1>
 <p class="rule">只盯<em>大额</em>，小鸡蛋不报。</p>
 <p class="lede">全网免费额度那么多，真正值得动手领的没几个。这里只收<b>大额 API Token</b> 和<b>大商家 VPS 大优惠</b>，按价值和到期日排好队，每条都标清<b>领取条件、坑、还剩几天</b>——扫一眼就知道领不领。</p>
@@ -225,7 +229,7 @@ footer{color:var(--dim);font-size:13px;line-height:1.8;text-align:center;padding
 </div>
 <div class="stats">
 <div class="stat"><div class="n" id="stat-total">8</div><div class="l">在盯条目</div><div class="s">全部过大额门槛</div></div>
-<div class="stat"><div class="n" id="stat-soon">–</div><div class="l">7 天内到期</div><div class="s">先领这些，别过期</div></div>
+<div class="stat"><div class="n" id="stat-soon">–</div><div class="l">年底前到期</div><div class="s">12 月 31 日前截止</div></div>
 <div class="stat"><div class="n" id="stat-free">–</div><div class="l">免实名条目</div><div class="s">不用扫脸、不用绑卡</div></div>
 </div>
 </header>
@@ -247,7 +251,7 @@ footer{color:var(--dim);font-size:13px;line-height:1.8;text-align:center;padding
 <button class="chip" data-filter="all" aria-pressed="true">全部</button>
 <button class="chip" data-filter="token" aria-pressed="false">大额 Token</button>
 <button class="chip" data-filter="vps" aria-pressed="false">VPS 大优惠</button>
-<button class="chip" data-filter="soon" aria-pressed="false">快过期</button>
+<button class="chip" data-filter="soon" aria-pressed="false">年底前到期</button>
 <button class="chip" data-filter="free" aria-pressed="false">免实名免绑卡</button>
 </div>
 <p class="resultline" id="resultline"></p>
@@ -260,6 +264,8 @@ footer{color:var(--dim);font-size:13px;line-height:1.8;text-align:center;padding
 <div class="big">🥚</div>
 <p><b>雷达上没扫到这颗蛋。</b><br>换个关键词，或者切回「全部」看看。</p>
 </div>
+
+<details class="archive" id="archive" hidden><summary id="archive-summary">已过期归档</summary><section class="grid" id="archive-grid"></section></details>
 
 <section class="explain">
 <h2>什么才算「大鸡蛋」？</h2>
@@ -278,7 +284,8 @@ footer{color:var(--dim);font-size:13px;line-height:1.8;text-align:center;padding
 </main>
 
 <script>
-var CHECKED = "核对日期 2026-12-12 · 以官方页面为准";
+var CHECKED = "条目核对 2026-12-12 · 以官方页面为准";
+var PAGE_UPDATED = "2026-12-13";
 
 /* deadline: ISO with +08:00 (北京时间); null = 无明确截止 */
 var ITEMS = [
@@ -387,9 +394,12 @@ return "只剩 " + h + " 小时 " + m + " 分";
 var days = Math.floor(d), hours = Math.floor((d-days)*24);
 return "还剩 " + days + " 天 " + hours + " 小时";
 }
-function isSoon(item){ /* 快过期：2026 年底前到期 */
-if(!item.deadline) return false;
-return new Date(item.deadline) <= new Date("2026-12-31T23:59:59+08:00") && daysLeft(item) >= 0;
+function isExpired(item){
+return !!item.deadline && daysLeft(item) < 0;
+}
+function isSoon(item){ /* 年底前到期：与顶部计数、筛选共用同一口径 */
+if(!item.deadline || isExpired(item)) return false;
+return new Date(item.deadline) <= new Date("2026-12-31T23:59:59+08:00");
 }
 function matches(item){
 if(state.filter === "token" && item.cat!== "token") return false;
@@ -441,25 +451,31 @@ return '<article class="card'+(urgent?" urgent":"")+'">'
 + '<p class="desc">'+item.desc+'</p>'
 + '<div class="countdown'+(hot?" hot":"")+'"><span aria-hidden="true">⏳</span>'
 + '<span class="cd" data-cd="'+item.id+'">'+countdownText(item)+'</span>'
-+ '<span class="dl">'+esc(item.deadlineLabel)+'</span></div>'
++ '<span class="dl">截止：'+esc(item.deadlineLabel)+'</span></div>'
 + '<div class="meta"><div><span class="k">领取条件</span><span class="v">'+esc(item.need)+'</span></div></div>'
-+ '<div class="pitfall"><div class="k">⚠ 坑，先看清</div><p>'+esc(item.pitfall)+'</p></div>'
-+ '<div class="tags">'+tags+'</div>'
 + '<div class="ai-judge">'
 + '<button type="button" class="ai-judge-btn" data-judge-id="'+item.id+'" aria-describedby="ai-result-'+item.id+'" aria-busy="'+(judgeLoading? "true": "false")+'"'+(judgeLoading? " disabled": "")+'>AI 判断值不值得领</button>'
 + '<p class="'+judgeResultClass+'" id="ai-result-'+item.id+'" role="status" aria-live="polite"'+(judge.text? "": " hidden")+'>'+esc(judge.text)+'</p>'
 + '</div>'
-+ '<div class="card-foot"><span class="checked">'+CHECKED+'</span>'+foot+'</div>'
++ '<div class="pitfall"><div class="k">⚠ 坑，先看清</div><p>'+esc(item.pitfall)+'</p></div>'
++ '<div class="tags">'+tags+'</div>'
++ '<div class="card-foot"><span class="checked">核对 '+(item.checkedAt||"2026-12-12")+' · 以官方页面为准</span>'+foot+'</div>'
 + '</article>';
 }
 
 function render(){
-var list = sorted(ITEMS.filter(matches));
+var active = ITEMS.filter(function(i){ return !isExpired(i);});
+var expired = ITEMS.filter(isExpired);
+var list = sorted(active.filter(matches));
 grid.innerHTML = list.map(cardHTML).join("");
 empty.style.display = list.length? "none": "block";
 grid.style.display = list.length? "grid": "none";
+var archive = document.getElementById("archive");
+archive.hidden = expired.length === 0;
+document.getElementById("archive-summary").textContent = "已过期归档（"+expired.length+"）· 不计入顶部计数";
+document.getElementById("archive-grid").innerHTML = expired.map(cardHTML).join("");
 var sortLabel = state.sort === "value"? "按价值从大到小": "按到期从近到远";
-resultline.innerHTML = "雷达扫到 <b>"+list.length+"</b> 颗大鸡蛋 · "+sortLabel;
+resultline.innerHTML = "雷达扫到 <b>"+list.length+"</b> 颗大鸡蛋 · "+sortLabel+" · 页面改版 "+PAGE_UPDATED;
 }
 
 /* AI judge */
@@ -527,11 +543,10 @@ if(item) requestJudge(item);
 });
 
 /* stats */
-document.getElementById("stat-total").textContent = ITEMS.length;
-document.getElementById("stat-soon").textContent = ITEMS.filter(function(i){
-var d = daysLeft(i); return d!== null && d >= 0 && d <= 7;
-}).length;
-document.getElementById("stat-free").textContent = ITEMS.filter(function(i){ return i.free;}).length;
+var ACTIVE = ITEMS.filter(function(i){ return !isExpired(i);});
+document.getElementById("stat-total").textContent = ACTIVE.length;
+document.getElementById("stat-soon").textContent = ACTIVE.filter(isSoon).length;
+document.getElementById("stat-free").textContent = ACTIVE.filter(function(i){ return i.free;}).length;
 
 /* controls */
 document.getElementById("chips").addEventListener("click", function(e){
@@ -558,7 +573,7 @@ state.q = this.value.trim(); render();
 /* copy checklist */
 var copyBtn = document.getElementById("copy");
 copyBtn.addEventListener("click", function(){
-var list = sorted(ITEMS.filter(matches));
+var list = sorted(ITEMS.filter(function(i){ return !isExpired(i) && matches(i);}));
 var lines = ["🥚 免费鸡蛋雷达 · 只盯大额，小鸡蛋不报（核对日期 2026-12-12，以官方页面为准）",""];
 list.forEach(function(i, idx){
 lines.push((idx+1)+". "+i.title+" — "+i.amount+" "+i.unit);
