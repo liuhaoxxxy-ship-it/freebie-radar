@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="dark"/>
+<link rel="icon" href="data:,"/>
+<title>免费鸡蛋雷达 — 只盯大额，小鸡蛋不报</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{
+--bg:#06120d;--bg2:#0a1d14;--panel:#0d2419;--panel2:#102c1f;
+--line:#1e4632;--ink:#eafff2;--muted:#9fc7ae;--dim:#6f9a80;
+--green:#3dff9a;--green2:#19c978;--yolk:#ffb02e;--yolk2:#ff8a1e;
+--pink:#ff9eb5;--red:#ff5d5d;--blue:#5ec8ff;
+--radius:20px;
+}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+overflow-x:hidden}
+button,input{min-height:40px;font:inherit}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px 64px}
+
+/* ---------- header / radar ---------- */
+header{position:relative;overflow:hidden;
+background:
+radial-gradient(700px 420px at 85% -10%,rgba(61,255,154,.16),transparent 60%),
+radial-gradient(560px 380px at -10% 110%,rgba(255,176,46,.12),transparent 60%),
+linear-gradient(180deg,#081a11,#06120d);
+border-bottom:1px solid var(--line)}
+.header-in{max-width:1120px;margin:0 auto;padding:34px 18px 26px;display:grid;grid-template-columns:1.25fr.75fr;gap:24px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--green);
+border:1px solid var(--line);background:rgba(61,255,154,.07);padding:6px 12px;border-radius:999px}
+.eyebrow.dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:blink 1.6s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+h1{font-family:"ZCOOL QingKe HuangYou","Noto Sans SC",sans-serif;font-weight:400;
+font-size:clamp(44px,8vw,76px);line-height:1.05;margin:16px 0 10px;letter-spacing:.02em}
+h1.yolk{color:var(--yolk)}
+h1.grn{color:var(--green)}
+.rule{font-size:clamp(17px,2.6vw,21px);font-weight:900;margin:0 0 8px}
+.rule em{font-style:normal;color:var(--yolk)}
+.lede{color:var(--muted);line-height:1.75;margin:0;max-width:34em;font-size:15px}
+.lede b{color:var(--ink)}
+
+/* radar visual */
+.radar-box{display:flex;justify-content:center}
+.radar{position:relative;width:min(300px,72vw);aspect-ratio:1;border-radius:50%;
+border:1px solid #2a5c41;background:
+repeating-radial-gradient(circle at 50% 50%,transparent 0 34px,rgba(61,255,154,.14) 34px 35px,transparent 35px 70px),
+radial-gradient(circle at 50% 50%,#0e2c1c,#081a11 72%);
+box-shadow:0 0 0 10px rgba(61,255,154,.04),0 24px 60px rgba(0,0,0,.45),inset 0 0 60px rgba(61,255,154,.08)}
+.radar::before,.radar::after{content:"";position:absolute;background:rgba(61,255,154,.16)}
+.radar::before{left:50%;top:0;width:1px;height:100%}
+.radar::after{top:50%;left:0;height:1px;width:100%}
+.sweep{position:absolute;inset:0;border-radius:50%;
+background:conic-gradient(from 0deg,rgba(61,255,154,.55),rgba(61,255,154,.12) 55deg,transparent 90deg);
+animation:sweep 4.5s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sweep,.eyebrow.dot{animation:none}}
+.blip{position:absolute;width:12px;height:12px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+background:radial-gradient(circle at 50% 62%,var(--yolk) 0 34%,#fff7e8 36% 100%);
+box-shadow:0 0 14px rgba(255,176,46,.8)}
+.blip.big{width:20px;height:24px}
+.blip.pink{background:radial-gradient(circle at 50% 62%,var(--pink) 0 34%,#fff0f4 36% 100%);box-shadow:0 0 14px rgba(255,158,181,.8)}
+.radar-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:74px;height:74px}
+.radar-cap{text-align:center;color:var(--dim);font-size:12px;margin-top:12px}
+
+/* stats */
+.stats{max-width:1120px;margin:0 auto;padding:0 18px 26px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:rgba(13,36,25,.75);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat.n{font-family:"ZCOOL QingKe HuangYou",sans-serif;font-size:34px;line-height:1;color:var(--green)}
+.stat:nth-child(2).n{color:var(--red)}
+.stat:nth-child(3).n{color:var(--yolk)}
+.stat.l{color:var(--muted);font-size:13px;margin-top:6px;font-weight:700}
+.stat.s{color:var(--dim);font-size:12px;margin-top:2px}
+
+/* ---------- controls ---------- */
+.controls{position:sticky;top:0;z-index:20;background:rgba(6,18,13,.92);backdrop-filter:blur(10px);
+border-bottom:1px solid var(--line);padding:14px 0 12px;margin-bottom:20px}
+.searchrow{display:flex;gap:10px;flex-wrap:wrap}
+.search{flex:1 1 220px;display:flex;align-items:center;gap:8px;background:var(--panel);
+border:1px solid var(--line);border-radius:14px;padding:0 14px}
+.search svg{flex:none}
+.search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font-size:15px}
+.search input::placeholder{color:var(--dim)}
+.sort{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.sort button{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:14px;
+padding:6px 14px;border-radius:10px;cursor:pointer}
+.sort button[aria-pressed="true"]{background:var(--green);color:#04240f}
+.copybtn{border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;
+font-size:14px;padding:6px 16px;border-radius:14px;cursor:pointer}
+.copybtn:active{transform:scale(.98)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--muted);font-weight:700;
+font-size:14px;padding:7px 16px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--yolk);border-color:var(--yolk);color:#3a2100}
+.resultline{color:var(--dim);font-size:13px;margin:14px 2px 0}
+.resultline b{color:var(--green)}
+
+/* ---------- cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--green),transparent 70%)}
+.card.urgent::before{background:linear-gradient(90deg,var(--red),var(--yolk),transparent 80%)}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.cat{font-size:12px;font-weight:900;letter-spacing:.06em;color:var(--green);
+border:1px solid var(--line);padding:4px 10px;border-radius:999px;background:rgba(61,255,154,.06)}
+.cat.vps{color:var(--blue)}
+.verdict{flex:none;font-weight:900;font-size:14px;padding:6px 14px;border-radius:999px;transform:rotate(2deg)}
+.v-worth{background:var(--green);color:#04240f}
+.v-maybe{background:var(--yolk);color:#3a2100}
+.v-lazy{background:#33463a;color:#a9c4b2}
+.v-soon{background:var(--red);color:#fff}
+.amount{font-family:"ZCOOL QingKe HuangYou",sans-serif;font-size:clamp(34px,5vw,44px);line-height:1.1;color:var(--yolk)}
+.amount small{font-size:18px;color:var(--muted);font-family:"Noto Sans SC",sans-serif;font-weight:700}
+.card h2{margin:0;font-size:20px;line-height:1.35}
+.card h2 span{color:var(--muted);font-size:14px;font-weight:500}
+.desc{color:var(--muted);line-height:1.7;font-size:14.5px;margin:0}
+.desc b{color:var(--ink)}
+.countdown{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.28);
+border:1px dashed #2a5c41;border-radius:14px;padding:10px 14px;font-size:14px}
+.countdown.cd{font-weight:900;color:var(--green);font-variant-numeric:tabular-nums;white-space:nowrap}
+.countdown.hot.cd{color:var(--red)}
+.countdown.dl{color:var(--muted)}
+.meta{display:grid;gap:8px;font-size:14px;line-height:1.65}
+.meta div{display:flex;gap:10px}
+.meta.k{flex:none;width:64px;font-weight:900;color:var(--dim);font-size:13px;padding-top:2px}
+.meta.v{color:#d7f2e0}
+.pitfall{background:rgba(255,176,46,.08);border:1px solid rgba(255,176,46,.25);border-radius:14px;padding:11px 14px}
+.pitfall.k{color:var(--yolk);font-weight:900;font-size:13px;margin-bottom:3px}
+.pitfall p{margin:0;color:#f3e3c2;font-size:14px;line-height:1.65}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.tag.free{color:var(--green);border-color:#2a5c41}
+.ai-judge{display:grid;gap:10px}
+.ai-judge-btn{width:100%;border:1px solid #2a5c41;background:rgba(61,255,154,.08);color:var(--green);
+font-weight:900;font-size:14px;padding:10px 16px;border-radius:12px;cursor:pointer}
+.ai-judge-btn:hover:not(:disabled){background:rgba(61,255,154,.14);border-color:var(--green2)}
+.ai-judge-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.ai-judge-btn:disabled{cursor:wait;opacity:.65}
+.ai-result{margin:0;background:rgba(94,200,255,.08);border:1px solid rgba(94,200,255,.28);
+border-radius:14px;padding:11px 14px;color:#dff4ff;font-size:14px;line-height:1.7;
+white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-result[hidden]{display:none}
+.ai-result.is-loading{color:var(--muted);border-color:var(--line);background:rgba(0,0,0,.22)}
+.ai-result.is-error{color:#ffd7d7;border-color:rgba(255,93,93,.35);background:rgba(255,93,93,.08)}
+.card-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+border-top:1px solid var(--line);padding-top:14px}
+.checked{color:var(--dim);font-size:12px;line-height:1.6}
+.claim{display:inline-flex;align-items:center;gap:6px;background:var(--yolk);color:#3a2100;font-weight:900;
+font-size:14px;text-decoration:none;padding:10px 18px;border-radius:12px;min-height:42px}
+.claim:hover{background:#ffc04d}
+.nolink{color:var(--dim);font-size:13px;font-weight:700;border:1px dashed var(--line);
+padding:10px 14px;border-radius:12px}
+.empty{display:none;text-align:center;padding:56px 20px;border:1px dashed var(--line);border-radius:var(--radius);color:var(--muted)}
+.empty.big{font-size:44px;margin-bottom:10px}
+.empty b{color:var(--ink)}
+
+/* ---------- explainer ---------- */
+.explain{margin-top:34px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.explain h2{margin:0 0 6px;font-size:22px}
+.explain>p{color:var(--muted);line-height:1.75;margin:0 0 18px;font-size:14.5px}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.legend div{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:16px;padding:16px}
+.legend p{color:var(--muted);font-size:13.5px;line-height:1.7;margin:10px 0 0}
+footer{color:var(--dim);font-size:13px;line-height:1.8;text-align:center;padding:30px 10px 0}
+
+@media (max-width:760px){
+.header-in{grid-template-columns:1fr;padding-top:26px}
+.radar-box{order:-1}
+.radar{width:min(210px,58vw)}
+.grid{grid-template-columns:1fr}
+.legend{grid-template-columns:1fr}
+.stats{gap:8px}
+.stat{padding:12px}
+.stat.n{font-size:27px}
+.sort{flex:1}
+.sort button{flex:1}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="header-in">
+<div>
+<span class="eyebrow"><span class="dot"></span>雷达扫描中 · 核对日期 2026-12-12</span>
+<h1>免费<span class="yolk">鸡蛋</span><span class="grn">雷达</span></h1>
+<p class="rule">只盯<em>大额</em>，小鸡蛋不报。</p>
+<p class="lede">全网免费额度那么多，真正值得动手领的没几个。这里只收<b>大额 API Token</b> 和<b>大商家 VPS 大优惠</b>，按价值和到期日排好队，每条都标清<b>领取条件、坑、还剩几天</b>——扫一眼就知道领不领。</p>
+</div>
+<div class="radar-box">
+<div>
+<div class="radar" aria-hidden="true">
+<div class="sweep"></div>
+<span class="blip big" style="left:66%;top:20%"></span>
+<span class="blip" style="left:24%;top:32%"></span>
+<span class="blip pink" style="left:76%;top:62%"></span>
+<span class="blip" style="left:34%;top:74%"></span>
+<span class="blip" style="left:56%;top:82%"></span>
+<svg class="radar-center" viewBox="0 0 100 100" role="img" aria-label="小猪抱着鸡蛋">
+<!-- egg -->
+<path d="M50 12 C64 12 76 34 76 56 C76 76 65 88 50 88 C35 88 24 76 24 56 C24 34 36 12 50 12Z" fill="#fff7e8"/>
+<!-- ears -->
+<path d="M34 30 L28 16 L44 22Z" fill="#ff9eb5"/>
+<path d="M66 30 L72 16 L56 22Z" fill="#ff9eb5"/>
+<!-- yolk face -->
+<circle cx="50" cy="58" r="19" fill="#ffb02e"/>
+<ellipse cx="50" cy="62" rx="8" ry="6" fill="#ff9eb5"/>
+<circle cx="47" cy="62" r="1.8" fill="#b04a63"/>
+<circle cx="53" cy="62" r="1.8" fill="#b04a63"/>
+<circle cx="42" cy="50" r="2.6" fill="#3a2100"/>
+<circle cx="58" cy="50" r="2.6" fill="#3a2100"/>
+</svg>
+</div>
+<p class="radar-cap">每个光点 = 一颗够大的鸡蛋</p>
+</div>
+</div>
+</div>
+<div class="stats">
+<div class="stat"><div class="n" id="stat-total">8</div><div class="l">在盯条目</div><div class="s">全部过大额门槛</div></div>
+<div class="stat"><div class="n" id="stat-soon">–</div><div class="l">7 天内到期</div><div class="s">先领这些，别过期</div></div>
+<div class="stat"><div class="n" id="stat-free">–</div><div class="l">免实名条目</div><div class="s">不用扫脸、不用绑卡</div></div>
+</div>
+</header>
+
+<div class="controls">
+<div class="wrap" style="padding-bottom:0">
+<div class="searchrow">
+<label class="search">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6f9a80" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<input id="q" type="search" placeholder="搜鸡蛋：电信、Atria、抽奖、免绑卡…" aria-label="搜索条目">
+</label>
+<div class="sort" role="group" aria-label="排序方式">
+<button id="sort-value" aria-pressed="true">按价值</button>
+<button id="sort-deadline" aria-pressed="false">按到期</button>
+</div>
+<button class="copybtn" id="copy">复制清单</button>
+</div>
+<div class="chips" id="chips" role="group" aria-label="筛选">
+<button class="chip" data-filter="all" aria-pressed="true">全部</button>
+<button class="chip" data-filter="token" aria-pressed="false">大额 Token</button>
+<button class="chip" data-filter="vps" aria-pressed="false">VPS 大优惠</button>
+<button class="chip" data-filter="soon" aria-pressed="false">快过期</button>
+<button class="chip" data-filter="free" aria-pressed="false">免实名免绑卡</button>
+</div>
+<p class="resultline" id="resultline"></p>
+</div>
+</div>
+
+<main class="wrap">
+<section class="grid" id="grid" aria-live="polite"></section>
+<div class="empty" id="empty">
+<div class="big">🥚</div>
+<p><b>雷达上没扫到这颗蛋。</b><br>换个关键词，或者切回「全部」看看。</p>
+</div>
+
+<section class="explain">
+<h2>什么才算「大鸡蛋」？</h2>
+<p>门槛先说清：Token 类要到千万级起步、最好上亿；VPS 只看大商家的真大优惠或免费大奖。几百万 tokens、要天天签到才凑得齐的、绑卡才解锁的——统统属于「懒得领」，雷达直接过滤，不占用你的注意力。</p>
+<div class="legend">
+<div><span class="verdict v-worth">值得领</span><p>量大、门槛低或快到期。看到就动手，错过可惜。</p></div>
+<div><span class="verdict v-maybe">看需求</span><p>量不小，但有实名、地域、有效期之类的附加条件。用得上再领。</p></div>
+<div><span class="verdict v-lazy">懒得领</span><p>量太小或太折腾。这类默认不收录——你在这页基本看不到它。</p></div>
+</div>
+</section>
+
+<footer>
+每条均标注核对日期，活动规则随时可能变，领取前以官方页面为准。<br>
+免费鸡蛋雷达 · 只盯大额，小鸡蛋不报
+</footer>
+</main>
+
+<script>
+var CHECKED = "核对日期 2026-12-12 · 以官方页面为准";
+
+/* deadline: ISO with +08:00 (北京时间); null = 无明确截止 */
+var ITEMS = [
+{
+id:"teleai", cat:"token", catLabel:"大额 TOKEN",
+amount:"10 亿", unit:"tokens", title:"中国电信 TeleAI", sub:"官方标价 999 元",
+desc:"目前个人能白领的最大一颗蛋：<b>10 亿 tokens</b>，官方标价 999 元。离截止最近，先领它。",
+deadline:"2026-12-15T23:59:59+08:00", deadlineLabel:"2026-12-15 前领取",
+need:"实名认证；每账号限领一次；在模型服务控制台领取",
+pitfall:"领完不是放着就行——领取后 10 天内要核销，过期作废。领之前先想好拿它跑什么。",
+verdict:"worth", verdictLabel:"值得领", value:1000, free:false,
+tags:["需实名","每账号一次","领后10天核销"], link:null, linkNote:"去官方模型服务控制台领取"
+},
+{
+id:"atria", cat:"token", catLabel:"大额 TOKEN",
+amount:"1 亿", unit:"tokens", title:"Atria", sub:"上海人工智能实验室",
+desc:"注册就领 <b>1 亿 tokens</b>，OpenAI 兼容接口，拿来反代或接自己的工具都顺手。领起来最省事的一颗。",
+deadline:null, deadlineLabel:"未公布截止（核对时）",
+need:"Google 账号注册；免绑卡",
+pitfall:"海外注册流程，网络环境可能影响打开速度；额度有效期以账号内显示为准。",
+verdict:"worth", verdictLabel:"值得领", value:100, free:true,
+tags:["免绑卡","OpenAI 兼容","Google 注册"], link:null, linkNote:"去 Atria 官网注册领取"
+},
+{
+id:"mercury", cat:"token", catLabel:"大额 TOKEN",
+amount:"1 亿", unit:"tokens", title:"Inception Mercury", sub:"新账号一次性发放",
+desc:"新账号直接给 <b>1 亿 tokens</b>，不用绑卡，OpenAI 兼容接口。属于第二梯队的大额。",
+deadline:null, deadlineLabel:"未公布截止（核对时）",
+need:"注册新账号；免绑卡",
+pitfall:"一次性额度，用完为止；具体可用模型与有效期以控制台为准。",
+verdict:"worth", verdictLabel:"值得领", value:100, free:true,
+tags:["免绑卡","OpenAI 兼容","新账号"], link:null, linkNote:"去 Inception 官网注册领取"
+},
+{
+id:"shipmas", cat:"token", catLabel:"大额 TOKEN · 黑客松",
+amount:"合作方额度", unit:"限量池", title:"Merry Shipmas 黑客松", sub:"线上场 · 全球可参加",
+desc:"参加就解锁合作方额度（限量池，含 <b>OpenAI API 额度</b>，金额以 app 内为准）。做个小项目顺带把额度拿了。",
+deadline:"2026-12-20T15:59:00+08:00", deadlineLabel:"提交截止 12-20 15:59（北京时间）",
+need:"Luma 报名（名字 + 邮箱，免实名）；进 app 选 challenge 解锁额度",
+pitfall:"额度是限量池，先选 challenge 先解锁，晚了可能被领完；OpenAI 额度需要有能用的 OpenAI API 账号承接。",
+verdict:"worth", verdictLabel:"值得领", value:90, free:true,
+tags:["免实名","限量池","含 OpenAI 额度"],
+link:"https://luma.com/26pn0mh3", linkLabel:"去 Luma 报名 ↗"
+},
+{
+id:"bailian", cat:"token", catLabel:"大额 TOKEN",
+amount:"约 7000 万", unit:"tokens", title:"阿里云百炼", sub:"70+ 模型各 100 万",
+desc:"70 多个模型每个 100 万，合计 <b>约 7000 万 tokens</b>，开通自动到账，不用抢券，覆盖面最广。",
+deadline:null, deadlineLabel:"开通起 90 天有效",
+need:"需实名；仅华北 2（北京）地域可用",
+pitfall:"别太早开通！90 天从开通那天开始算，真要用的时候再开，免得放着过期。",
+verdict:"maybe", verdictLabel:"看需求", value:70, free:false,
+tags:["需实名","仅华北2北京","开通起90天"], link:null, linkNote:"去阿里云百炼控制台开通"
+},
+{
+id:"tianyi", cat:"token", catLabel:"大额 TOKEN",
+amount:"2500 万", unit:"tokens", title:"天翼 AI 云电脑", sub:"电信版云电脑玩法",
+desc:"领免费云电脑带出 <b>2500 万 tokens</b>。量不小，但过期日是写死的，越早领可用时间越长。",
+deadline:"2026-12-30T23:59:59+08:00", deadlineLabel:"2026-12-30 前领 · tokens 12-31 过期",
+need:"需实名扫脸",
+pitfall:"tokens 固定于 2026-12-31 过期，越晚领取可用时间越短；若拖到 12 月 30 日才领，就只剩一两天。没想好用途就别折腾扫脸了。",
+verdict:"soon", verdictLabel:"快过期", value:25, free:false,
+tags:["需实名扫脸","年底过期"], link:null, linkNote:"去天翼 AI 云电脑活动页领取"
+},
+{
+id:"glm", cat:"token", catLabel:"大额 TOKEN",
+amount:"2000 万", unit:"体验包", title:"智谱 GLM", sub:"+ GLM-4-Flash 永久免费",
+desc:"注册送 <b>2000 万 tokens 体验包</b>，另外 GLM-4-Flash 本身永久免费。写代码当兜底很香。",
+deadline:null, deadlineLabel:"体验包有有效期 · Flash 永久免费",
+need:"注册账号领取体验包",
+pitfall:"体验包不是永久的（通常约 1 个月，以账号内显示为准）；永久免费的是 Flash 模型本身。",
+verdict:"maybe", verdictLabel:"看需求", value:20, free:false,
+tags:["注册送","Flash 永久免费"], link:null, linkNote:"去智谱开放平台注册领取"
+},
+{
+id:"racknerd", cat:"vps", catLabel:"VPS 大优惠 · 抽奖",
+amount:"免费抽奖", unit:"至 12-31", title:"RackNerd 圣诞抽奖", sub:"大商家 · 免费参加",
+desc:"奖品含 <b>Asus ROG Xbox 掌机、AirPods Pro 3、5 × $50 RackNerd 额度</b>。免费参加，抽中就是大鸡蛋。",
+deadline:"2026-12-31T23:59:59+08:00", deadlineLabel:"免费参加至 2026-12-31",
+need:"Gleam 页面完成参加动作（可能有人机验证）",
+pitfall:"是抽奖不是直领，中奖靠运气；别为了抽奖去付费买不需要的东西。",
+verdict:"maybe", verdictLabel:"看需求", value:15, free:true,
+tags:["免费参加","大商家","抽奖"],
+link:"https://gleam.io/mYdV7/racknerdlowendbox-december-2026-giveaway", linkLabel:"去 Gleam 参加 ↗"
+}
+];
+
+var state = { filter:"all", sort:"value", q:""};
+var aiJudgements = {};
+var grid = document.getElementById("grid");
+var empty = document.getElementById("empty");
+var resultline = document.getElementById("resultline");
+
+function daysLeft(item){
+if(!item.deadline) return null;
+return (new Date(item.deadline) - Date.now()) / 86400000;
+}
+function countdownText(item){
+var d = daysLeft(item);
+if(d === null) return "无明确截止";
+if(d < 0) return "已截止";
+if(d < 1){
+var h = Math.floor(d*24), m = Math.floor((d*24-h)*60);
+return "只剩 " + h + " 小时 " + m + " 分";
+}
+var days = Math.floor(d), hours = Math.floor((d-days)*24);
+return "还剩 " + days + " 天 " + hours + " 小时";
+}
+function isSoon(item){ /* 快过期：2026 年底前到期 */
+if(!item.deadline) return false;
+return new Date(item.deadline) <= new Date("2026-12-31T23:59:59+08:00") && daysLeft(item) >= 0;
+}
+function matches(item){
+if(state.filter === "token" && item.cat!== "token") return false;
+if(state.filter === "vps" && item.cat!== "vps") return false;
+if(state.filter === "soon" &&!isSoon(item)) return false;
+if(state.filter === "free" &&!item.free) return false;
+if(state.q){
+var hay = (item.title+" "+item.sub+" "+item.amount+" "+item.desc+" "+item.need+" "+item.tags.join(" ")).toLowerCase();
+if(hay.indexOf(state.q.toLowerCase()) === -1) return false;
+}
+return true;
+}
+function sorted(list){
+var arr = list.slice();
+if(state.sort === "value"){
+arr.sort(function(a,b){ return b.value - a.value;});
+}else{
+arr.sort(function(a,b){
+var da = a.deadline? new Date(a.deadline): Infinity;
+var db = b.deadline? new Date(b.deadline): Infinity;
+return da - db;
+});
+}
+return arr;
+}
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+function cardHTML(item){
+var d = daysLeft(item);
+var hot = d!== null && d >= 0 && d <= 7;
+var urgent = hot || item.verdict === "soon";
+var tags = item.tags.map(function(t){
+var free = /免|免费/.test(t)? " free": "";
+return '<span class="tag'+free+'">'+esc(t)+'</span>';
+}).join("");
+var foot = item.link
+? '<a class="claim" href="'+item.link+'" target="_blank" rel="noopener noreferrer">'+esc(item.linkLabel)+'</a>'
+: '<span class="nolink">'+esc(item.linkNote)+'</span>';
+var judge = aiJudgements[item.id] || {status:"idle", text:""};
+var judgeLoading = judge.status === "loading";
+var judgeResultClass = "ai-result"
++ (judge.status === "loading"? " is-loading": "")
++ (judge.status === "error"? " is-error": "");
+return '<article class="card'+(urgent?" urgent":"")+'">'
++ '<div class="card-top"><span class="cat'+(item.cat==="vps"?" vps":"")+'">'+esc(item.catLabel)+'</span>'
++ '<span class="verdict v-'+item.verdict+'">'+esc(item.verdictLabel)+'</span></div>'
++ '<div class="amount">'+esc(item.amount)+' <small>'+esc(item.unit)+'</small></div>'
++ '<h2>'+esc(item.title)+' <span>'+esc(item.sub)+'</span></h2>'
++ '<p class="desc">'+item.desc+'</p>'
++ '<div class="countdown'+(hot?" hot":"")+'"><span aria-hidden="true">⏳</span>'
++ '<span class="cd" data-cd="'+item.id+'">'+countdownText(item)+'</span>'
++ '<span class="dl">'+esc(item.deadlineLabel)+'</span></div>'
++ '<div class="meta"><div><span class="k">领取条件</span><span class="v">'+esc(item.need)+'</span></div></div>'
++ '<div class="pitfall"><div class="k">⚠ 坑，先看清</div><p>'+esc(item.pitfall)+'</p></div>'
++ '<div class="tags">'+tags+'</div>'
++ '<div class="ai-judge">'
++ '<button type="button" class="ai-judge-btn" data-judge-id="'+item.id+'" aria-describedby="ai-result-'+item.id+'" aria-busy="'+(judgeLoading? "true": "false")+'"'+(judgeLoading? " disabled": "")+'>AI 判断值不值得领</button>'
++ '<p class="'+judgeResultClass+'" id="ai-result-'+item.id+'" role="status" aria-live="polite"'+(judge.text? "": " hidden")+'>'+esc(judge.text)+'</p>'
++ '</div>'
++ '<div class="card-foot"><span class="checked">'+CHECKED+'</span>'+foot+'</div>'
++ '</article>';
+}
+
+function render(){
+var list = sorted(ITEMS.filter(matches));
+grid.innerHTML = list.map(cardHTML).join("");
+empty.style.display = list.length? "none": "block";
+grid.style.display = list.length? "grid": "none";
+var sortLabel = state.sort === "value"? "按价值从大到小": "按到期从近到远";
+resultline.innerHTML = "雷达扫到 <b>"+list.length+"</b> 颗大鸡蛋 · "+sortLabel;
+}
+
+/* AI judge */
+function plainText(html){
+return html.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+}
+function updateJudgeUI(item){
+var judge = aiJudgements[item.id] || {status:"idle", text:""};
+var btn = grid.querySelector('[data-judge-id="'+item.id+'"]');
+var result = document.getElementById("ai-result-"+item.id);
+if(btn){
+btn.disabled = judge.status === "loading";
+btn.setAttribute("aria-busy", judge.status === "loading"? "true": "false");
+}
+if(result){
+result.textContent = judge.text;
+result.hidden = !judge.text;
+result.className = "ai-result"
++ (judge.status === "loading"? " is-loading": "")
++ (judge.status === "error"? " is-error": "");
+}
+}
+function requestJudge(item){
+var current = aiJudgements[item.id];
+if(current && current.status === "loading") return;
+aiJudgements[item.id] = {status:"loading", text:"AI 判断中…"};
+updateJudgeUI(item);
+var summary = item.amount+" "+item.unit+"。"+plainText(item.desc);
+var details = [
+"类别："+item.catLabel,
+"金额/额度："+item.amount+" "+item.unit,
+"简介："+plainText(item.desc),
+"截止："+item.deadlineLabel+"（"+countdownText(item)+"）",
+"领取条件："+item.need,
+"注意事项："+item.pitfall,
+"标签："+item.tags.join("、")
+].join("\n");
+fetch("/api/judge", {
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+title:item.title,
+summary:summary,
+details:details
+})
+}).then(function(response){
+if(!response.ok) throw new Error("AI judge request failed");
+return response.json();
+}).then(function(data){
+if(!data || typeof data.verdict!== "string" ||!data.verdict.trim()){
+throw new Error("AI judge response missing verdict");
+}
+aiJudgements[item.id] = {status:"success", text:data.verdict.trim()};
+updateJudgeUI(item);
+}).catch(function(){
+aiJudgements[item.id] = {status:"error", text:"AI 判断暂时不可用"};
+updateJudgeUI(item);
+});
+}
+grid.addEventListener("click", function(e){
+var btn = e.target.closest(".ai-judge-btn");
+if(!btn) return;
+var item = ITEMS.filter(function(i){ return i.id === btn.dataset.judgeId;})[0];
+if(item) requestJudge(item);
+});
+
+/* stats */
+document.getElementById("stat-total").textContent = ITEMS.length;
+document.getElementById("stat-soon").textContent = ITEMS.filter(function(i){
+var d = daysLeft(i); return d!== null && d >= 0 && d <= 7;
+}).length;
+document.getElementById("stat-free").textContent = ITEMS.filter(function(i){ return i.free;}).length;
+
+/* controls */
+document.getElementById("chips").addEventListener("click", function(e){
+var btn = e.target.closest(".chip"); if(!btn) return;
+state.filter = btn.dataset.filter;
+this.querySelectorAll(".chip").forEach(function(c){
+c.setAttribute("aria-pressed", c === btn? "true": "false");
+});
+render();
+});
+var sv = document.getElementById("sort-value"), sd = document.getElementById("sort-deadline");
+function setSort(s){
+state.sort = s;
+sv.setAttribute("aria-pressed", s==="value"? "true": "false");
+sd.setAttribute("aria-pressed", s==="deadline"? "true": "false");
+render();
+}
+sv.addEventListener("click", function(){ setSort("value");});
+sd.addEventListener("click", function(){ setSort("deadline");});
+document.getElementById("q").addEventListener("input", function(){
+state.q = this.value.trim(); render();
+});
+
+/* copy checklist */
+var copyBtn = document.getElementById("copy");
+copyBtn.addEventListener("click", function(){
+var list = sorted(ITEMS.filter(matches));
+var lines = ["🥚 免费鸡蛋雷达 · 只盯大额，小鸡蛋不报（核对日期 2026-12-12，以官方页面为准）",""];
+list.forEach(function(i, idx){
+lines.push((idx+1)+". "+i.title+" — "+i.amount+" "+i.unit);
+lines.push(" "+i.deadlineLabel+"（"+countdownText(i)+"）｜条件："+i.need);
+if(i.link) lines.push(" "+i.link);
+});
+var text = lines.join("\n");
+function done(){ copyBtn.textContent = "已复制 ✓"; setTimeout(function(){ copyBtn.textContent="复制清单";},1600);}
+if(navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(done, function(){ fallback();});
+} else fallback();
+function fallback(){
+var ta = document.createElement("textarea");
+ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+document.body.appendChild(ta); ta.select();
+try{ document.execCommand("copy"); done();}catch(e){ copyBtn.textContent="复制失败";}
+document.body.removeChild(ta);
+}
+});
+
+/* live countdown tick */
+setInterval(function(){
+document.querySelectorAll("[data-cd]").forEach(function(el){
+var item = ITEMS.filter(function(i){ return i.id === el.dataset.cd;})[0];
+if(item) el.textContent = countdownText(item);
+});
+}, 60000);
+
+render();
+</script>
+<script src="https://app.merryshipmas.com/u.js" data-project="freebie-radar-dd4ba5"></script>
+</body>
+</html>
