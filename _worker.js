@@ -25,8 +25,8 @@ const PROVIDERS = {
     keyVar: "NEBIUS_API_KEY",
   },
   deepseek: {
-    url: "https://api.deepseek.com/chat/completions",
-    model: "deepseek-chat",
+    url: "https://sub2.hahaha.net.fly/v1/chat/completions",
+    model: "deepseek-v4.1-flash",
     keyVar: "DEEPSEEK_API_KEY",
   },
 };
