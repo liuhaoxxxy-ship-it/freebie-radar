@@ -10,7 +10,7 @@
 //
 // Hardening (2026-12-12): the endpoint is public and the Nebius account
 // is card-backed, so arbitrary prompts must not be able to burn balance.
-// - Only the 8 known deal titles are accepted; anything else is rejected
+// - Only the 9 known deal titles are accepted; anything else is rejected
 //   before any upstream call.
 // - The deal details sent to the model come from the server-side table
 //   below, never from the request body (no prompt injection via details).
@@ -33,6 +33,8 @@ const PROVIDERS = {
 const CACHE_TTL_SECONDS = 6 * 60 * 60;
 
 const DEALS = {
+  "七牛云 Conatus":
+    "额度：实名认证后每日 1 亿 tokens，每日 00:00 重置、不结转，活动至 2026-12-31 23:59。条件：登录七牛云完成实名认证，同账号 API Key 共享额度，OpenAI 兼容接口 api.qnaigc.com/v1，模型 qiniu/conatus-free。坑：单笔充值大于 100 元可升每日 10 亿但非必需；活动结束即停调用，不自动转付费。核对日期 2026-12-16，官方活动页 qiniu.com/ai/free-models/conatus-2026。",
   "中国电信 TeleAI":
     "额度：10 亿 tokens，官方标价 999 元。截止：2026-12-15 前领取。条件：实名认证，每账号限领一次，在模型服务控制台领取。坑：领取后 10 天内要核销，过期作废。",
   "Atria":

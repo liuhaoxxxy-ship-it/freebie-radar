@@ -284,11 +284,22 @@ h1{font-size:42px;margin:12px 0 8px}
 </main>
 
 <script>
-var CHECKED = "条目核对 2026-12-12 · 以官方页面为准";
-var PAGE_UPDATED = "2026-12-13";
+var CHECKED = "条目核对 2026-12-16 · 以官方页面为准";
+var PAGE_UPDATED = "2026-12-16";
 
 /* deadline: ISO with +08:00 (北京时间); null = 无明确截止 */
 var ITEMS = [
+{
+id:"qiniu-conatus", cat:"token", catLabel:"大额 TOKEN",
+amount:"每日 1 亿", unit:"tokens", title:"七牛云 Conatus", sub:"实名认证后每日重置",
+desc:"TeleAI 到期后新的头条大蛋：实名认证后<b>每日 1 亿 tokens</b>，到 12-31 为止，OpenAI 兼容接口（api.qnaigc.com/v1，模型 qiniu/conatus-free），接自己的工具或中转都顺手。",
+deadline:"2026-12-31T23:59:59+08:00", deadlineLabel:"2026-12-31 23:59 活动结束",
+need:"登录七牛云并完成实名认证；同账号所有 API Key 共享额度",
+pitfall:"每日 00:00 重置、未用完不结转，越晚开通浪费越多天；单笔充值 >100 元可升到每日 10 亿，但不充值也有每日 1 亿，别为额度硬充。活动结束即停调用，不自动转付费。",
+verdict:"worth", verdictLabel:"值得领", value:200, free:false, checkedAt:"2026-12-16",
+tags:["需实名","每日重置","OpenAI 兼容"],
+link:"https://www.qiniu.com/ai/free-models/conatus-2026", linkLabel:"去七牛云官方活动页 ↗"
+},
 {
 id:"teleai", cat:"token", catLabel:"大额 TOKEN",
 amount:"10 亿", unit:"tokens", title:"中国电信 TeleAI", sub:"官方标价 999 元",
