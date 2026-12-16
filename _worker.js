@@ -26,7 +26,7 @@ const PROVIDERS = {
   },
   deepseek: {
     url: "https://sub2.hahaha.net.fly/v1/chat/completions",
-    model: "DeepSeek-Flash",
+    model: "deepseek-v4.1-flash",
     keyVar: "DEEPSEEK_API_KEY",
   },
 };
@@ -104,6 +104,8 @@ async function handleJudge(request, env, ctx) { const waitUntil = ctx && ctx.wai
         body: JSON.stringify({
           model: provider.model,
           temperature: 0.4,
+          thinking: { type: "disabled" },
+          reasoning_effort: "low",
           max_tokens: 4000,
           messages: [
             {
