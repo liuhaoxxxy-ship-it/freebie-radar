@@ -26,7 +26,7 @@ const PROVIDERS = {
   },
   deepseek: {
     url: "https://sub2.hahaha.net.fly/v1/chat/completions",
-    model: "deepseek-v4.1-flash",
+    model: "glm-5.3-flash",
     keyVar: "DEEPSEEK_API_KEY",
   },
 };
@@ -127,7 +127,8 @@ async function handleJudge(request, env, ctx) { const waitUntil = ctx && ctx.wai
       continue;
     }
     const data = await upstream.json().catch(() => null);
-    verdict = data?.choices?.[0]?.message?.content?.trim() || "";
+    const msg = data?.choices?.[0]?.message || {};
+    verdict = (msg.content || msg.reasoning_content || "").trim();
     if (!verdict) lastError = "empty model response";
   }
   if (!verdict) {
