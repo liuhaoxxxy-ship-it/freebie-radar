@@ -26,7 +26,7 @@ const PROVIDERS = {
   },
   deepseek: {
     url: "https://sub2.hahaha.net.fly/v1/chat/completions",
-    model: "deepseek-v4.1-flash",
+    model: "DeepSeek-V4.1-Flash-1017",
     keyVar: "DEEPSEEK_API_KEY",
   },
 };
