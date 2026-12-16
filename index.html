@@ -512,8 +512,16 @@ result.className = "ai-result"
 function requestJudge(item){
 var current = aiJudgements[item.id];
 if(current && current.status === "loading") return;
-aiJudgements[item.id] = {status:"loading", text:"AI 判断中…"};
+var judgeStartedAt = Date.now();
+aiJudgements[item.id] = {status:"loading", text:"AI 判断中…推理模型通常要约 30 秒，别关页面（已等 0 秒）"};
 updateJudgeUI(item);
+var judgeTimer = setInterval(function(){
+var cur = aiJudgements[item.id];
+if(!cur || cur.status !== "loading"){ clearInterval(judgeTimer); return; }
+var waited = Math.round((Date.now()-judgeStartedAt)/1000);
+cur.text = "AI 判断中…推理模型通常要约 30 秒，别关页面（已等 "+waited+" 秒）";
+updateJudgeUI(item);
+},1000);
 var summary = item.amount+" "+item.unit+"。"+plainText(item.desc);
 var details = [
 "类别："+item.catLabel,
@@ -539,10 +547,12 @@ return response.json();
 if(!data || typeof data.verdict!== "string" ||!data.verdict.trim()){
 throw new Error("AI judge response missing verdict");
 }
+clearInterval(judgeTimer);
 aiJudgements[item.id] = {status:"success", text:data.verdict.trim()};
 updateJudgeUI(item);
 }).catch(function(){
-aiJudgements[item.id] = {status:"error", text:"AI 判断暂时不可用"};
+clearInterval(judgeTimer);
+aiJudgements[item.id] = {status:"error", text:"AI 判断暂时不可用，再点一次按钮重试"};
 updateJudgeUI(item);
 });
 }

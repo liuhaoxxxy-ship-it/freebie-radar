@@ -86,41 +86,52 @@ async function handleJudge(request, env, ctx) { const waitUntil = ctx && ctx.wai
     if (hit) return hit;
   }
 
-  const upstream = await fetch(provider.url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model: provider.model,
-      temperature: 0.4,
-      max_tokens: 1200,
-      messages: [
-        {
-          role: "system",
-          content:
-            "你是一个帮用户判断免费额度/优惠值不值得领取的助手。用中文回答，先给结论（值得领 / 看需求 / 懒得领），再用两三句话说明理由，特别指出领取门槛（实名、绑卡、过期时间）和坑。不要编造信息之外的细节。",
+  // The relay model is a reasoning model: it sometimes spends the whole
+  // token budget thinking and returns empty content (observed 2026-12-16:
+  // direct call succeeded in ~29s while repeated browser clicks errored).
+  // Retry once on empty/error before giving up, and ask for a short verdict.
+  let verdict = "";
+  let lastError = "empty model response";
+  for (let attempt = 0; attempt < 2 && !verdict; attempt++) {
+    let upstream;
+    try {
+      upstream = await fetch(provider.url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
         },
-        {
-          role: "user",
-          content: `优惠名称：${title}\n详情：${details}\n这个免费鸡蛋值不值得领？`,
-        },
-      ],
-    }),
-  });
-
-  if (!upstream.ok) {
-    return Response.json(
-      { error: `upstream API error: ${upstream.status}` },
-      { status: 502 },
-    );
+        body: JSON.stringify({
+          model: provider.model,
+          temperature: 0.4,
+          max_tokens: 1200,
+          messages: [
+            {
+              role: "system",
+              content:
+                "判断免费额度值不值得领。用中文，总共不超过120字：先给结论（值得领 / 看需求 / 懒得领），再一两句理由，点明门槛（实名、绑卡、过期）和坑。不要编造信息之外的细节，不要展开分析过程。",
+            },
+            {
+              role: "user",
+              content: `优惠名称：${title}\n详情：${details}\n这个免费鸡蛋值不值得领？`,
+            },
+          ],
+        }),
+      });
+    } catch {
+      lastError = "upstream fetch failed";
+      continue;
+    }
+    if (!upstream.ok) {
+      lastError = `upstream API error: ${upstream.status}`;
+      continue;
+    }
+    const data = await upstream.json().catch(() => null);
+    verdict = data?.choices?.[0]?.message?.content?.trim() || "";
+    if (!verdict) lastError = "empty model response";
   }
-
-  const data = await upstream.json();
-  const verdict = data?.choices?.[0]?.message?.content?.trim();
   if (!verdict) {
-    return Response.json({ error: "empty model response" }, { status: 502 });
+    return Response.json({ error: lastError }, { status: 502 });
   }
 
   const response = Response.json(
