@@ -95,7 +95,7 @@ async function handleJudge(request, env, ctx) { const waitUntil = ctx && ctx.wai
     body: JSON.stringify({
       model: provider.model,
       temperature: 0.4,
-      max_tokens: 220,
+      max_tokens: 1200,
       messages: [
         {
           role: "system",
